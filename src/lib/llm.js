@@ -11,7 +11,9 @@ const baseDelay = 1_233
 
 export default limitFunction(
   async ({model, prompt, inputFile, signal, apiKey}) => {
-    const ai = new GoogleGenAI({apiKey: apiKey || import.meta.env.VITE_API_KEY})
+    // Never fall back to a build-time key: anything bundled into the client is public.
+    if (!apiKey) throw new Error('Missing Google AI API key')
+    const ai = new GoogleGenAI({apiKey})
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
         const timeoutPromise = new Promise((_, reject) =>
