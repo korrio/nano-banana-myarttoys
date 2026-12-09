@@ -28,13 +28,17 @@ export default function App() {
   const handleImageUpload = e => {
     const file = e.target.files[0]
     if (!file) return
+    if (!apiKey.trim()) {
+      e.target.value = ''
+      return
+    }
 
     const reader = new FileReader()
     reader.onload = e => {
       setUploadedImage(e.target.result)
       setVideoActive(true)
       setDidInitVideo(true)
-      generateAllModesFromUpload(e.target.result, apiKey)
+      generateAllModesFromUpload(e.target.result, apiKey.trim())
     }
     reader.readAsDataURL(file)
   }
@@ -81,7 +85,8 @@ export default function App() {
             <p className="tagline">Turn 2D to 3D-printer-ready!</p>
             <div className="api-key-input">
               <input
-                type="text"
+                type="password"
+                autoComplete="off"
                 placeholder="Enter your Google AI API Key"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
@@ -97,6 +102,8 @@ export default function App() {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 className="button"
+                disabled={!apiKey.trim()}
+                title={apiKey.trim() ? undefined : 'Enter your API key first'}
               >
                 <span className="icon">upload</span> Upload Photo
               </button>
